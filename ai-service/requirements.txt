@@ -8,7 +8,7 @@ sqlalchemy==2.0.27
 asyncpg==0.29.0
 redis==5.0.1
 aio-pika==9.3.1
-numpy==1.26.4
+numpy==2.4.6
 sentence-transformers==2.2.2
 opentelemetry-api==1.22.0
 opentelemetry-sdk==1.22.0
