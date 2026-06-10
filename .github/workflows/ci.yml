@@ -132,7 +132,7 @@ jobs:
           DATABASE_URL: postgresql://polyglot:test-password@localhost:5432/polyglot_meet_test?schema=public
           REDIS_URL: redis://localhost:6379
       - name: Upload coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: backend-coverage
@@ -162,7 +162,7 @@ jobs:
       - name: Run integration tests
         run: pytest tests/integration -v --cov=app --cov-report=xml --cov-report=term --cov-append
       - name: Upload coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ai-service-coverage
