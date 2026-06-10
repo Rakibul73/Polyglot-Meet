@@ -52,7 +52,7 @@
   "devDependencies": {
     "@nestjs/cli": "^10.3.0",
     "@nestjs/schematics": "^10.1.0",
-    "@nestjs/testing": "^10.3.0",
+    "@nestjs/testing": "^11.1.26",
     "@types/amqplib": "^0.10.4",
     "@types/bcryptjs": "^2.4.6",
     "@types/express": "^4.17.21",
