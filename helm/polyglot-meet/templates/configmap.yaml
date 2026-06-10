@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "polyglot-meet.fullname" . }}-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "polyglot-meet.labels" . | nindent 4 }}
+data:
+  # Global Configuration
+  NODE_ENV: {{ .Values.global.environment | default "production" | quote }}
+  LOG_LEVEL: {{ .Values.backend.env.LOG_LEVEL | default "info" | quote }}
+
+  # Backend Configuration
+  PORT: {{ .Values.backend.service.port | default 4000 | quote }}
+  CORS_ORIGIN: {{ .Values.backend.env.CORS_ORIGIN | default "https://polyglot-meet.example.com" | quote }}
+  WS_MAX_CONNECTIONS: {{ .Values.backend.env.WS_MAX_CONNECTIONS | default "1000" | quote }}
+  WS_HEARTBEAT_INTERVAL: {{ .Values.backend.env.WS_HEARTBEAT_INTERVAL | default "30000" | quote }}
+  MAX_MEETING_DURATION_MINUTES: {{ .Values.backend.env.MAX_MEETING_DURATION_MINUTES | default "480" | quote }}
+  ENABLE_RECORDING: {{ .Values.backend.env.ENABLE_RECORDING | default "true" | quote }}
+  ENABLE_TRANSCRIPTION: {{ .Values.backend.env.ENABLE_TRANSCRIPTION | default "true" | quote }}
+  ENABLE_TRANSLATION: {{ .Values.backend.env.ENABLE_TRANSLATION | default "true" | quote }}
+  RATE_LIMIT_WINDOW_MS: {{ .Values.backend.env.RATE_LIMIT_WINDOW_MS | default "60000" | quote }}
+  RATE_LIMIT_MAX_REQUESTS: {{ .Values.backend.env.RATE_LIMIT_MAX_REQUESTS | default "100" | quote }}
+
+  # Infrastructure Endpoints
+  DATABASE_HOST: {{ .Values.postgresql.fullnameOverride | default "postgres" | quote }}
+  DATABASE_PORT: "5432"
+  DATABASE_NAME: {{ .Values.postgresql.auth.database | default "polyglot_meet" | quote }}
+  DATABASE_USER: {{ .Values.postgresql.auth.username | default "polyglot" | quote }}
+  REDIS_HOST: {{ .Values.redis.fullnameOverride | default "redis" | quote }}
+  REDIS_PORT: "6379"
+  RABBITMQ_HOST: {{ .Values.rabbitmq.fullnameOverride | default "rabbitmq" | quote }}
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_VHOST: "/"
+  RABBITMQ_USER: {{ .Values.rabbitmq.auth.username | default "polyglot" | quote }}
+  MINIO_ENDPOINT: {{ .Values.minio.fullnameOverride | default "minio" | quote }}
+  MINIO_PORT: "9000"
+  MINIO_USE_SSL: "false"
+  MINIO_BUCKET: {{ .Values.minio.defaultBuckets | default "recordings" | quote }}
+
+  # AI Service Configuration
+  AI_SERVICE_URL: "http://{{ include "polyglot-meet.fullname" . }}-ai-service:{{ .Values.ai-service.service.port | default 8000 }}"
+  FRONTEND_URL: {{ .Values.frontend.env.NEXT_PUBLIC_API_URL | default "https://polyglot-meet.example.com" | quote }}
+
+  # AI Model Configuration
+  MODEL_NAME: {{ .Values.ai-service.env.MODEL_NAME | default "gemini-2.0-flash" | quote }}
+  MAX_TOKENS: {{ .Values.ai-service.env.MAX_TOKENS | default "8192" | quote }}
+  TEMPERATURE: {{ .Values.ai-service.env.TEMPERATURE | default "0.3" | quote }}
+  BATCH_SIZE: {{ .Values.ai-service.env.BATCH_SIZE | default "16" | quote }}
+  CACHE_TTL_SECONDS: {{ .Values.ai-service.env.CACHE_TTL_SECONDS | default "3600" | quote }}

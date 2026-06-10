@@ -1,0 +1,95 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: polyglot-meet
+
+namePrefix: prod-
+
+commonLabels:
+  environment: prod
+  app.kubernetes.io/environment: production
+
+resources:
+  - ../../base
+
+patches:
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3
+    target:
+      kind: Deployment
+      name: backend
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3
+    target:
+      kind: Deployment
+      name: ai-service
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3
+    target:
+      kind: Deployment
+      name: frontend
+  - patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+    target:
+      kind: HorizontalPodAutoscaler
+
+configMapGenerator:
+  - name: polyglot-meet-config
+    behavior: merge
+    literals:
+      - NODE_ENV=production
+      - LOG_LEVEL=warn
+      - FRONTEND_URL=https://polyglot-meet.example.com
+      - CORS_ORIGIN=https://polyglot-meet.example.com
+
+patchesStrategicMerge:
+  - |-
+    apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: polyglot-meet-ingress
+    spec:
+      tls:
+        - hosts:
+            - polyglot-meet.example.com
+          secretName: polyglot-meet-tls
+      rules:
+        - host: polyglot-meet.example.com
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: frontend
+                    port:
+                      number: 3000
+              - path: /api
+                pathType: Prefix
+                backend:
+                  service:
+                    name: backend
+                    port:
+                      number: 4000
+              - path: /ws
+                pathType: Prefix
+                backend:
+                  service:
+                    name: backend
+                    port:
+                      number: 4000
+              - path: /ai
+                pathType: Prefix
+                backend:
+                  service:
+                    name: ai-service
+                    port:
+                      number: 8000

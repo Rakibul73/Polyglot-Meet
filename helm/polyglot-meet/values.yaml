@@ -1,0 +1,404 @@
+# =============================================================================
+# Polyglot Meet - Global Helm Values
+# =============================================================================
+
+# Global settings applied across all services
+global:
+  environment: production
+  imagePullSecrets: []
+  imageRegistry: ""
+
+# =============================================================================
+# Backend Service Configuration
+# =============================================================================
+backend:
+  enabled: true
+  name: backend
+  replicaCount: 2
+
+  image:
+    repository: polyglot-meet-backend
+    pullPolicy: Always
+    tag: latest
+
+  service:
+    type: ClusterIP
+    port: 4000
+    targetPort: 4000
+
+  containerPorts:
+    http: 4000
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+  probes:
+    liveness:
+      path: /health
+      port: 4000
+      initialDelaySeconds: 10
+      periodSeconds: 15
+      timeoutSeconds: 5
+      failureThreshold: 3
+    readiness:
+      path: /health
+      port: 4000
+      initialDelaySeconds: 5
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 2
+    startup:
+      path: /health
+      port: 4000
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      failureThreshold: 30
+
+  env:
+    NODE_ENV: "production"
+    LOG_LEVEL: "info"
+    PORT: "4000"
+    CORS_ORIGIN: "https://polyglot-meet.example.com"
+    WS_MAX_CONNECTIONS: "1000"
+    WS_HEARTBEAT_INTERVAL: "30000"
+    MAX_MEETING_DURATION_MINUTES: "480"
+    ENABLE_RECORDING: "true"
+    ENABLE_TRANSCRIPTION: "true"
+    ENABLE_TRANSLATION: "true"
+    RATE_LIMIT_WINDOW_MS: "60000"
+    RATE_LIMIT_MAX_REQUESTS: "100"
+
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  podAnnotations: {}
+  podSecurityContext:
+    runAsUser: 1000
+    runAsNonRoot: true
+    fsGroup: 1000
+
+# =============================================================================
+# AI Service Configuration
+# =============================================================================
+ai-service:
+  enabled: true
+  name: ai-service
+  replicaCount: 2
+
+  image:
+    repository: polyglot-meet-ai
+    pullPolicy: Always
+    tag: latest
+
+  service:
+    type: ClusterIP
+    port: 8000
+    targetPort: 8000
+
+  containerPorts:
+    http: 8000
+
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: 1
+      memory: 2Gi
+
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+  probes:
+    liveness:
+      path: /health
+      port: 8000
+      initialDelaySeconds: 15
+      periodSeconds: 15
+      timeoutSeconds: 10
+      failureThreshold: 3
+    readiness:
+      path: /health
+      port: 8000
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+    startup:
+      path: /health
+      port: 8000
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      failureThreshold: 60
+
+  env:
+    MODEL_NAME: "gemini-2.0-flash"
+    MAX_TOKENS: "8192"
+    TEMPERATURE: "0.3"
+    BATCH_SIZE: "16"
+    CACHE_TTL_SECONDS: "3600"
+
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  podAnnotations: {}
+  podSecurityContext:
+    runAsUser: 1000
+    runAsNonRoot: true
+    fsGroup: 1000
+
+# =============================================================================
+# Frontend Service Configuration
+# =============================================================================
+frontend:
+  enabled: true
+  name: frontend
+  replicaCount: 2
+
+  image:
+    repository: polyglot-meet-frontend
+    pullPolicy: Always
+    tag: latest
+
+  service:
+    type: ClusterIP
+    port: 3000
+    targetPort: 3000
+
+  containerPorts:
+    http: 3000
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+  probes:
+    liveness:
+      path: /
+      port: 3000
+      initialDelaySeconds: 10
+      periodSeconds: 15
+      timeoutSeconds: 5
+      failureThreshold: 3
+    readiness:
+      path: /
+      port: 3000
+      initialDelaySeconds: 5
+      periodSeconds: 10
+      timeoutSeconds: 3
+      failureThreshold: 2
+
+  env:
+    NEXT_PUBLIC_API_URL: "https://polyglot-meet.example.com/api"
+    NEXT_PUBLIC_WS_URL: "wss://polyglot-meet.example.com/ws"
+    NEXT_PUBLIC_AI_URL: "https://polyglot-meet.example.com/ai"
+
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  podAnnotations: {}
+  podSecurityContext:
+    runAsUser: 1000
+    runAsNonRoot: true
+    fsGroup: 1000
+
+# =============================================================================
+# Ingress Configuration
+# =============================================================================
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, OPTIONS, PATCH"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://polyglot-meet.example.com"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    nginx.ingress.kubernetes.io/limit-rps: "100"
+    nginx.ingress.kubernetes.io/websocket-services: "backend"
+  hosts:
+    - host: polyglot-meet.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+          serviceName: frontend
+          servicePort: 3000
+        - path: /api
+          pathType: Prefix
+          serviceName: backend
+          servicePort: 4000
+        - path: /ws
+          pathType: Prefix
+          serviceName: backend
+          servicePort: 4000
+        - path: /ai
+          pathType: Prefix
+          serviceName: ai-service
+          servicePort: 8000
+  tls:
+    - hosts:
+        - polyglot-meet.example.com
+      secretName: polyglot-meet-tls
+
+# =============================================================================
+# PostgreSQL Configuration (via Bitnami chart)
+# =============================================================================
+postgresql:
+  enabled: true
+  nameOverride: postgres
+  fullnameOverride: postgres
+  auth:
+    database: polyglot_meet
+    username: polyglot
+    password: ""
+    existingSecret: polyglot-meet-secrets
+    existingSecretPasswordKey: postgres-password
+  primary:
+    persistence:
+      enabled: true
+      size: 10Gi
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: 1
+        memory: 2Gi
+
+# =============================================================================
+# Redis Configuration (via Bitnami chart)
+# =============================================================================
+redis:
+  enabled: true
+  nameOverride: redis
+  fullnameOverride: redis
+  auth:
+    enabled: true
+    existingSecret: polyglot-meet-secrets
+    existingSecretPasswordKey: redis-password
+  master:
+    persistence:
+      enabled: true
+      size: 5Gi
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  architecture: standalone
+
+# =============================================================================
+# RabbitMQ Configuration (via Bitnami chart)
+# =============================================================================
+rabbitmq:
+  enabled: true
+  nameOverride: rabbitmq
+  fullnameOverride: rabbitmq
+  auth:
+    username: polyglot
+    password: ""
+    existingPasswordSecret: polyglot-meet-secrets
+    existingPasswordSecretKey: rabbitmq-password
+    erlangCookie: ""
+    existingErlangSecret: polyglot-meet-secrets
+    existingErlangSecretKey: rabbitmq-erlang-cookie
+  persistence:
+    enabled: true
+    size: 5Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
+  plugins: "rabbitmq_management rabbitmq_prometheus"
+  metrics:
+    enabled: true
+
+# =============================================================================
+# MinIO Configuration (via Bitnami chart)
+# =============================================================================
+minio:
+  enabled: true
+  nameOverride: minio
+  fullnameOverride: minio
+  auth:
+    rootUser: polyglot
+    rootPassword: ""
+    existingSecret: polyglot-meet-secrets
+    existingSecretKey: minio-secret-key
+  defaultBuckets: recordings
+  persistence:
+    enabled: true
+    size: 50Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+  apiIngress:
+    enabled: false
+  consoleIngress:
+    enabled: false
+
+# =============================================================================
+# Secrets Configuration
+# =============================================================================
+secrets:
+  create: true
+  name: polyglot-meet-secrets
+  data:
+    JWT_SECRET: ""
+    JWT_REFRESH_SECRET: ""
+    JWT_EXPIRATION: "15m"
+    JWT_REFRESH_EXPIRATION: "7d"
+    GEMINI_API_KEY: ""
+    ENCRYPTION_KEY: ""
+
+# =============================================================================
+# Service Account
+# =============================================================================
+serviceAccount:
+  create: true
+  name: polyglot-meet
+  annotations: {}
+
+# =============================================================================
+# Monitoring & Observability
+# =============================================================================
+monitoring:
+  prometheus:
+    enabled: true
+    scrapeInterval: 15s
+  grafana:
+    enabled: false
+    dashboards: []

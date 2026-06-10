@@ -1,0 +1,90 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+        max_recv_msg_size_mib: 16
+        max_concurrent_streams: 100
+      http:
+        endpoint: 0.0.0.0:4318
+        cors:
+          allowed_origins:
+            - "*"
+          allowed_headers:
+            - "Content-Type"
+            - "Authorization"
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: polyglot_meet
+    send_timestamps: true
+    metric_expiration: 180m
+    enable_open_metrics: true
+    resource_to_telemetry_conversion:
+      enabled: true
+
+  logging:
+    loglevel: debug
+    sampling_initial: 5
+    sampling_thereafter: 200
+
+  otlp:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+
+  loki:
+    endpoint: http://loki:3100/loki/api/v1/push
+    tls:
+      insecure: true
+    default_labels_enabled:
+      - service.name
+      - service.version
+
+processors:
+  batch:
+    timeout: 1s
+    send_batch_size: 1024
+    send_batch_max_size: 2048
+
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+    spike_limit_mib: 128
+
+  attributes:
+    actions:
+      - key: environment
+        value: production
+        action: upsert
+
+  resourcedetection:
+    detectors:
+      - docker
+      - env
+      - hostname
+    timeout: 5s
+
+  filter:
+    error_mode: ignore
+    traces:
+      span:
+        - 'attributes["http.target"] =~ "healthz|readyz|metrics"'
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, filter, attributes, resourcedetection, batch]
+      exporters: [otlp, logging]
+
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes, resourcedetection, batch]
+      exporters: [prometheus, logging]
+
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes, resourcedetection, batch]
+      exporters: [loki, logging]

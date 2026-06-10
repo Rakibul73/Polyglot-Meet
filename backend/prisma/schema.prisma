@@ -1,0 +1,276 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  host
+  participant
+}
+
+enum MeetingStatus {
+  scheduled
+  active
+  ended
+  cancelled
+}
+
+enum ParticipantStatus {
+  invited
+  joined
+  left
+  removed
+}
+
+enum TranscriptType {
+  original
+  translated
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  passwordHash  String?
+  name          String
+  avatarUrl     String?
+  googleId      String?  @unique
+  role          UserRole @default(participant)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  meetingsHosted     Meeting[]          @relation("HostedMeetings")
+  participants       Participant[]
+  languagePreferences LanguagePreference[]
+  chatMessages       ChatMessage[]
+  transcripts        Transcript[]
+  translations       Translation[]
+  embeddings         Embedding[]
+  auditLogs          AuditLog[]
+  refreshTokens      RefreshToken[]
+
+  @@index([email])
+  @@index([googleId])
+  @@map("users")
+}
+
+model Meeting {
+  id          String         @id @default(uuid())
+  title       String
+  description String?
+  status      MeetingStatus  @default(scheduled)
+  hostId      String
+  host        User           @relation("HostedMeetings", fields: [hostId], references: [id])
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  startedAt   DateTime?
+  endedAt     DateTime?
+
+  participants Participant[]
+  chatMessages  ChatMessage[]
+  transcripts   Transcript[]
+  translations  Translation[]
+  summaries     Summary[]
+  actionItems   ActionItem[]
+  recordings    Recording[]
+  embeddings    Embedding[]
+  auditLogs     AuditLog[]
+
+  @@index([hostId])
+  @@index([status])
+  @@map("meetings")
+}
+
+model Participant {
+  id          String              @id @default(uuid())
+  userId      String
+  meetingId   String
+  status      ParticipantStatus   @default(invited)
+  joinedAt    DateTime?
+  leftAt      DateTime?
+  isAudioOn   Boolean             @default(true)
+  isVideoOn   Boolean             @default(false)
+  createdAt   DateTime            @default(now())
+
+  user    User    @relation(fields: [userId], references: [id])
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@unique([userId, meetingId])
+  @@index([meetingId])
+  @@index([userId])
+  @@map("participants")
+}
+
+model LanguagePreference {
+  id            String @id @default(uuid())
+  userId        String
+  speakLanguage String @default("en")
+  hearLanguage  String @default("en")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId])
+  @@map("language_preferences")
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  meetingId String
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@index([meetingId])
+  @@index([userId])
+  @@map("chat_messages")
+}
+
+model Transcript {
+  id             String         @id @default(uuid())
+  meetingId      String
+  userId         String
+  originalText   String
+  detectedLang   String
+  type           TranscriptType @default(original)
+  createdAt      DateTime       @default(now())
+
+  meeting     Meeting       @relation(fields: [meetingId], references: [id])
+  user        User          @relation(fields: [userId], references: [id])
+  translations Translation[]
+
+  @@index([meetingId])
+  @@index([userId])
+  @@map("transcripts")
+}
+
+model Translation {
+  id            String   @id @default(uuid())
+  transcriptId  String
+  meetingId     String
+  userId        String
+  targetLang    String
+  translatedText String
+  createdAt     DateTime @default(now())
+
+  transcript Transcript @relation(fields: [transcriptId], references: [id])
+  meeting    Meeting    @relation(fields: [meetingId], references: [id])
+  user       User       @relation(fields: [userId], references: [id])
+
+  @@index([transcriptId])
+  @@index([meetingId])
+  @@index([userId])
+  @@map("translations")
+}
+
+model Embedding {
+  id             String           @id @default(uuid())
+  meetingId      String
+  userId         String
+  transcriptId   String
+  originalText   String
+  translatedText String?
+  speakerName    String
+  vectorId       String           @unique
+  metadata       Json?
+  createdAt      DateTime         @default(now())
+
+  meeting    Meeting    @relation(fields: [meetingId], references: [id])
+  user       User       @relation(fields: [userId], references: [id])
+  transcript Transcript @relation(fields: [transcriptId], references: [id])
+
+  @@index([meetingId])
+  @@index([vectorId])
+  @@map("embeddings")
+}
+
+model Summary {
+  id          String   @id @default(uuid())
+  meetingId   String
+  summary     String
+  keyDecisions Json?
+  risks       Json?
+  followUps   Json?
+  createdAt   DateTime @default(now())
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@unique([meetingId])
+  @@index([meetingId])
+  @@map("summaries")
+}
+
+model ActionItem {
+  id          String   @id @default(uuid())
+  meetingId   String
+  description String
+  assigneeId  String?
+  dueDate     DateTime?
+  isCompleted Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@index([meetingId])
+  @@index([assigneeId])
+  @@map("action_items")
+}
+
+model Recording {
+  id        String   @id @default(uuid())
+  meetingId String
+  userId    String?
+  fileUrl   String
+  duration  Int?
+  size      Int?
+  status    String   @default("processing")
+  createdAt DateTime @default(now())
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@index([meetingId])
+  @@map("recordings")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  isRevoked Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([token])
+  @@map("refresh_tokens")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  meetingId String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  user    User?    @relation(fields: [userId], references: [id])
+  meeting Meeting? @relation(fields: [meetingId], references: [id])
+
+  @@index([userId])
+  @@index([meetingId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

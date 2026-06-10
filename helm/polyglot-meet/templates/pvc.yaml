@@ -1,0 +1,53 @@
+{{- if not .Values.postgresql.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.postgresql.fullnameOverride | default "postgres" }}-pvc
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "polyglot-meet.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postgres
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.postgresql.primary.persistence.size | default "10Gi" }}
+  storageClassName: {{ .Values.postgresql.primary.persistence.storageClassName | default "standard" }}
+{{- end }}
+---
+{{- if not .Values.redis.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.redis.fullnameOverride | default "redis" }}-pvc
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "polyglot-meet.labels" . | nindent 4 }}
+    app.kubernetes.io/component: redis
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.redis.master.persistence.size | default "5Gi" }}
+  storageClassName: {{ .Values.redis.master.persistence.storageClassName | default "standard" }}
+{{- end }}
+---
+{{- if not .Values.minio.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.minio.fullnameOverride | default "minio" }}-pvc
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "polyglot-meet.labels" . | nindent 4 }}
+    app.kubernetes.io/component: minio
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.minio.persistence.size | default "50Gi" }}
+  storageClassName: {{ .Values.minio.persistence.storageClassName | default "standard" }}
+{{- end }}

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: polyglot-meet
+  labels:
+    name: polyglot-meet
+    environment: production
+    managed-by: kustomize

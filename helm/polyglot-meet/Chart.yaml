@@ -1,0 +1,35 @@
+apiVersion: v2
+name: polyglot-meet
+description: Polyglot Meet - Real-time multilingual meeting platform with AI-powered translation, transcription, and recording capabilities.
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - meetings
+  - translation
+  - transcription
+  - webrtc
+  - real-time
+home: https://polyglot-meet.example.com
+sources:
+  - https://github.com/example/polyglot-meet
+maintainers:
+  - name: Polyglot Meet Team
+    email: team@polyglot-meet.example.com
+dependencies:
+  - name: postgresql
+    version: ~15.5.0
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.enabled
+  - name: redis
+    version: ~20.0.0
+    repository: https://charts.bitnami.com/bitnami
+    condition: redis.enabled
+  - name: rabbitmq
+    version: ~14.0.0
+    repository: https://charts.bitnami.com/bitnami
+    condition: rabbitmq.enabled
+  - name: minio
+    version: ~14.0.0
+    repository: https://charts.bitnami.com/bitnami
+    condition: minio.enabled

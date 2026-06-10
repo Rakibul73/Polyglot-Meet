@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: polyglot-meet-config
+  namespace: polyglot-meet
+  labels:
+    app: config
+    service: polyglot-meet
+data:
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+  PORT: "4000"
+  MINIO_ENDPOINT: "minio"
+  MINIO_PORT: "9000"
+  MINIO_USE_SSL: "false"
+  MINIO_BUCKET: "recordings"
+  AI_SERVICE_URL: "http://ai-service:8000"
+  FRONTEND_URL: "https://polyglot-meet.example.com"
+  DATABASE_HOST: "postgres"
+  DATABASE_PORT: "5432"
+  DATABASE_NAME: "polyglot_meet"
+  DATABASE_USER: "polyglot"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  RABBITMQ_HOST: "rabbitmq"
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_VHOST: "/"
+  RABBITMQ_USER: "polyglot"
+  CORS_ORIGIN: "https://polyglot-meet.example.com"
+  WS_MAX_CONNECTIONS: "1000"
+  WS_HEARTBEAT_INTERVAL: "30000"
+  TRANSCRIPTION_LANGUAGE: "auto"
+  MAX_MEETING_DURATION_MINUTES: "480"
+  ENABLE_RECORDING: "true"
+  ENABLE_TRANSCRIPTION: "true"
+  ENABLE_TRANSLATION: "true"
+  RATE_LIMIT_WINDOW_MS: "60000"
+  RATE_LIMIT_MAX_REQUESTS: "100"

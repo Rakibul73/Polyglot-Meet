@@ -1,0 +1,23 @@
+{{- range $serviceName, $serviceConfig := .Values }}
+{{- if and (kindIs "map" $serviceConfig) (hasKey $serviceConfig "enabled") ($serviceConfig.enabled) (hasKey $serviceConfig "service") }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "polyglot-meet.fullname" $ }}-{{ $serviceName }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "polyglot-meet.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $serviceName }}
+spec:
+  type: {{ $serviceConfig.service.type | default "ClusterIP" }}
+  ports:
+    - port: {{ $serviceConfig.service.port }}
+      targetPort: {{ $serviceConfig.service.targetPort | default $serviceConfig.service.port }}
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "polyglot-meet.selectorLabels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $serviceName }}
+{{- end }}
+{{- end }}
