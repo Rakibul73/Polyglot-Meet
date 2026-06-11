@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: polyglot_meet
+      POSTGRES_USER: polyglot
+      POSTGRES_PASSWORD: polyglot_secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U polyglot -d polyglot_meet"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - polyglot-net
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  polyglot-net:
+    driver: bridge

@@ -1,0 +1,28 @@
+services:
+  backend:
+    build:
+      context: ../../backend
+      dockerfile: ../docker/Dockerfile.backend
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://polyglot:polyglot_secret@postgres:5432/polyglot_meet
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://polyglot:polyglot_secret@rabbitmq:5672
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: "9000"
+      MINIO_ACCESS_KEY: polyglot
+      MINIO_SECRET_KEY: polyglot_secret
+      MINIO_USE_SSL: "false"
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-me-too}
+      AI_SERVICE_URL: http://ai-service:8000
+      FRONTEND_URL: http://localhost:3000
+    ports:
+      - "4000:4000"
+    networks:
+      - polyglot-net
+    restart: unless-stopped
+
+networks:
+  polyglot-net:
+    driver: bridge

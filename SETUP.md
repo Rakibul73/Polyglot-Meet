@@ -75,16 +75,47 @@ echo GEMINI_API_KEY=your-key-here > .env
 
 ### Step 3: Start everything
 
+#### Option A1: All services at once
+
 ```bash
 docker compose up -d
 ```
 
 This starts all 12 containers. The first build takes 5-15 minutes.
 
+#### Option A2: Start services individually (recommended for debugging)
+
+```bash
+# Infrastructure first
+docker compose -f docker\compose\postgres.yml up -d
+docker compose -f docker\compose\redis.yml up -d
+docker compose -f docker\compose\rabbitmq.yml up -d
+docker compose -f docker\compose\minio.yml up -d
+
+# App services
+docker compose -f docker\compose\backend.yml up -d
+docker compose -f docker\compose\ai-service.yml up -d
+docker compose -f docker\compose\frontend.yml up -d
+
+# Monitoring (optional)
+docker compose -f docker\compose\prometheus.yml up -d
+docker compose -f docker\compose\grafana.yml up -d
+docker compose -f docker\compose\loki.yml up -d
+docker compose -f docker\compose\otel-collector.yml up -d
+```
+
+Each file is self-contained with its own network and volumes. Start in any order, but app services will retry until their dependencies are ready.
+
 ### Step 4: Run database migrations
 
 ```bash
 docker compose exec backend npx prisma migrate dev --name init
+```
+
+If using individual files, use the file flag each time:
+
+```bash
+docker compose -f docker\compose\backend.yml exec backend npx prisma migrate dev --name init
 ```
 
 ### Step 5: Seed demo data
@@ -111,16 +142,28 @@ Login with any of these:
 docker compose ps
 ```
 
+For individual files:
+
+```bash
+docker compose -f docker\compose\postgres.yml ps
+```
+
 All services should show `Up` or `healthy`.
 
 ### Useful Docker commands
 
 ```bash
-# View logs of a specific service
+# View logs of a specific service (all-at-once)
 docker compose logs -f backend
+
+# View logs (individual files)
+docker compose -f docker\compose\backend.yml logs -f
 
 # Stop everything
 docker compose down
+
+# Stop individual service
+docker compose -f docker\compose\backend.yml down
 
 # Stop and delete all data (volumes)
 docker compose down -v
@@ -128,6 +171,10 @@ docker compose down -v
 # Rebuild a single service after code changes
 docker compose build backend
 docker compose up -d backend
+
+# Rebuild with individual file
+docker compose -f docker\compose\backend.yml build
+docker compose -f docker\compose\backend.yml up -d
 
 # Run a command inside a container
 docker compose exec backend sh
@@ -295,7 +342,11 @@ Open http://localhost:3000 and log in with the seeded credentials above.
 ### Step 1: Start only the infrastructure services
 
 ```bash
-docker compose up -d postgres redis rabbitmq minio
+# Start all infra with one command, or use individual files:
+docker compose -f docker\compose\postgres.yml up -d
+docker compose -f docker\compose\redis.yml up -d
+docker compose -f docker\compose\rabbitmq.yml up -d
+docker compose -f docker\compose\minio.yml up -d
 ```
 
 ### Step 2: Follow Option B steps 3-7
@@ -541,8 +592,11 @@ kubectl apply -k k8s/overlays/prod
 ### Backend won't start
 
 ```bash
-# Check logs
+# Check logs (all-at-once)
 docker compose logs backend
+
+# Check logs (individual file)
+docker compose -f docker\compose\backend.yml logs
 
 # Common issues:
 # 1. PostgreSQL not ready yet — wait 10s and retry
@@ -556,6 +610,7 @@ docker compose logs backend
 ```bash
 # Check logs
 docker compose logs ai-service
+# or: docker compose -f docker\compose\ai-service.yml logs
 
 # Common issues:
 # 1. Missing GEMINI_API_KEY — set environment variable
@@ -566,8 +621,11 @@ docker compose logs ai-service
 ### Docker Compose build fails
 
 ```bash
-# Rebuild without cache
+# Rebuild without cache (all at once)
 docker compose build --no-cache backend
+
+# Rebuild without cache (individual file)
+docker compose -f docker\compose\backend.yml build --no-cache
 
 # Check Dockerfile syntax
 # Common: line endings, missing files in context
@@ -610,13 +668,13 @@ The startup order matters:
 3. AI Service (needs DB + Redis + RabbitMQ)
 4. Frontend (needs Backend)
 
-Docker Compose handles this automatically. For manual setups, start in that order.
+Docker Compose handles this automatically (all-at-once or per-file — services retry connections). For manual setups, start in that order.
 
 ---
 
 ## 8. Quick Reference Cards
 
-### First-time setup (Docker)
+### First-time setup (Docker — all at once)
 
 ```bash
 git clone <url> && cd polyglot-meet
@@ -627,11 +685,33 @@ docker compose exec backend npx prisma db seed
 # Open http://localhost:3000
 ```
 
+### First-time setup (Docker — individual services)
+
+```bash
+git clone <url> && cd polyglot-meet
+export GEMINI_API_KEY="your-key"
+docker compose -f docker\compose\postgres.yml up -d
+docker compose -f docker\compose\redis.yml up -d
+docker compose -f docker\compose\rabbitmq.yml up -d
+docker compose -f docker\compose\minio.yml up -d
+docker compose -f docker\compose\backend.yml up -d
+docker compose -f docker\compose\ai-service.yml up -d
+docker compose -f docker\compose\frontend.yml up -d
+docker compose -f docker\compose\backend.yml exec backend npx prisma migrate dev --name init
+docker compose -f docker\compose\backend.yml exec backend npx prisma db seed
+# Open http://localhost:3000
+```
+
 ### First-time setup (Manual)
 
 ```bash
-# Terminal 1: Start infra services
+# Terminal 1: Start infra services (all-at-once or individual files)
 docker compose up -d postgres redis rabbitmq minio
+# OR:
+# docker compose -f docker\compose\postgres.yml up -d
+# docker compose -f docker\compose\redis.yml up -d
+# docker compose -f docker\compose\rabbitmq.yml up -d
+# docker compose -f docker\compose\minio.yml up -d
 
 # Terminal 2: Backend
 cd backend && npm install && npx prisma generate && npx prisma migrate dev --name init && npx prisma db seed && npm run start:dev
@@ -646,9 +726,13 @@ cd frontend && npm install && npm run dev
 ### Restart after code changes
 
 ```bash
-# Docker
+# Docker (all at once)
 docker compose build backend ai-service frontend
 docker compose up -d
+
+# Docker (individual files)
+docker compose -f docker\compose\backend.yml build
+docker compose -f docker\compose\backend.yml up -d
 
 # Manual — just restart the process (Ctrl+C then re-run), or if using
 # `npm run start:dev` / `uvicorn --reload`, it auto-restarts on changes

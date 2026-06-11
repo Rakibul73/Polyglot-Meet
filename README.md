@@ -118,7 +118,8 @@ polyglot-meet/
 │   └── scripts/                      # init_db.py
 │
 ├── docker/                           # Multi-stage Dockerfiles
-├── docker-compose.yml                # 12-service orchestration
+│   └── compose/                      # Per-service compose files (run individually)
+├── docker-compose.yml                # 12-service orchestration (all at once)
 ├── k8s/                              # Kubernetes manifests
 │   ├── base/                         # Deployments, services, ingress, HPA, etc.
 │   └── overlays/                     # dev + prod Kustomize overlays
@@ -200,6 +201,8 @@ LOG_LEVEL=INFO
 
 ## Quick Start (Docker Compose)
 
+### Option 1: All services at once
+
 ```bash
 # 1. Clone and navigate
 git clone <repo-url>
@@ -216,6 +219,27 @@ docker compose exec backend npx prisma migrate dev --name init
 
 # 5. Seed demo data
 docker compose exec backend npx prisma db seed
+```
+
+### Option 2: Start services individually
+
+```bash
+# Infrastructure (start first)
+docker compose -f docker\compose\postgres.yml up -d
+docker compose -f docker\compose\redis.yml up -d
+docker compose -f docker\compose\rabbitmq.yml up -d
+docker compose -f docker\compose\minio.yml up -d
+
+# App services
+docker compose -f docker\compose\backend.yml up -d
+docker compose -f docker\compose\ai-service.yml up -d
+docker compose -f docker\compose\frontend.yml up -d
+
+# Monitoring (optional)
+docker compose -f docker\compose\prometheus.yml up -d
+docker compose -f docker\compose\grafana.yml up -d
+docker compose -f docker\compose\loki.yml up -d
+docker compose -f docker\compose\otel-collector.yml up -d
 ```
 
 Once running:
@@ -238,7 +262,11 @@ Once running:
 ### 1. Start Infrastructure Services
 
 ```bash
-docker compose up -d postgres redis rabbitmq minio
+# Start all infra in one command, or use individual files:
+docker compose -f docker\compose\postgres.yml up -d
+docker compose -f docker\compose\redis.yml up -d
+docker compose -f docker\compose\rabbitmq.yml up -d
+docker compose -f docker\compose\minio.yml up -d
 ```
 
 ### 2. Backend
