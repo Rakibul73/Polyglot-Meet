@@ -1,5 +1,5 @@
-# Syntax directive for BuildKit features
-# syntax = docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.7
+# NOTE: the syntax directive above must stay on the first line to take effect
 
 # Builder stage - uses cache mount for npm
 FROM node:20-alpine AS builder
