@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.gitignore
+coverage
+*.md
+*.log
+.env
+.env.*
+*.tsbuildinfo
+.vercel
+.turbo

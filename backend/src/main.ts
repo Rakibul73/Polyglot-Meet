@@ -2,7 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import {
   FastifyAdapter,
   NestFastifyApplication,
-} from '@nestjs/fastify';
+} from '@nestjs/platform-fastify';
 import { AppModule } from './app.module';
 import { AppConfig } from './config';
 import { LoggerService } from './observability/logger.service';
@@ -29,7 +29,7 @@ async function bootstrap(): Promise<void> {
     contentSecurityPolicy: false,
   });
 
-  const rateLimit = await import('@fastify/rate-limiter');
+  const rateLimit = await import('@fastify/rate-limit');
   await app.register(rateLimit.default, {
     max: 100,
     timeWindow: '1 minute',

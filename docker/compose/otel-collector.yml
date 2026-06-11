@@ -1,0 +1,15 @@
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    volumes:
+      - ../../monitoring/otel-collector/otel-config.yml:/etc/otelcol-contrib/config.yaml
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    networks:
+      - polyglot-net
+    restart: unless-stopped
+
+networks:
+  polyglot-net:
+    driver: bridge

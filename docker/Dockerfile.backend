@@ -1,22 +1,73 @@
+# Syntax directive for BuildKit features
+# syntax = docker/dockerfile:1.7
+
+# Builder stage - uses cache mount for npm
 FROM node:20-alpine AS builder
 WORKDIR /app
-COPY package*.json ./
-COPY tsconfig*.json ./
-COPY nest-cli.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
 
-FROM node:20-alpine AS runner
-WORKDIR /app
+# Create non-root user in builder too (for --chown to work)
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nestjs
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./
-COPY --from=builder /app/prisma ./prisma
-RUN npx prisma generate
+
+# Install build dependencies only
+RUN apk add --no-cache --virtual .build-deps \
+    python3 \
+    make \
+    g++ \
+    libc6-compat
+
+# Copy package files first for better cache
+COPY package*.json ./
+COPY prisma ./prisma/
+
+# Install ALL dependencies (including dev) with cache mount
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --prefer-offline --no-audit --no-fund
+
+# Copy source files
+COPY tsconfig*.json nest-cli.json ./
+COPY src ./src
+
+# Generate Prisma client and build
+RUN npx prisma generate && npm run build
+
+# Prune dev dependencies and clean up
+RUN npm prune --omit=dev --no-audit --no-fund && \
+    rm -rf /root/.npm /tmp/* /app/prisma/seed.ts /app/prisma/*.db && \
+    apk del .build-deps
+
+# Runner stage - minimal distroless-like image
+FROM node:20-alpine AS runner
+WORKDIR /app
+
+# Create non-root user
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nestjs && \
+    apk add --no-cache dumb-init
+
+# Copy only production dependencies and built app (as root, then chown)
+COPY --from=builder --link /app/node_modules ./node_modules
+COPY --from=builder --link /app/dist ./dist
+COPY --from=builder --link /app/prisma ./prisma
+COPY --from=builder --link /app/package*.json ./
+
+# Remove unnecessary files from node_modules and set ownership
+RUN find ./node_modules -name "*.md" -delete && \
+    find ./node_modules -name "*.ts" -delete && \
+    find ./node_modules -name "*.map" -delete && \
+    find ./node_modules -name "test" -type d -exec rm -rf {} + 2>/dev/null || true && \
+    find ./node_modules -name "tests" -type d -exec rm -rf {} + 2>/dev/null || true && \
+    find ./node_modules -name "*.test.*" -delete && \
+    find ./node_modules -name "*.spec.*" -delete && \
+    find ./node_modules -name "README*" -delete && \
+    find ./node_modules -name "CHANGELOG*" -delete && \
+    find ./node_modules -name "LICENSE*" -delete && \
+    chown -R nestjs:nodejs /app
+
 USER nestjs
 EXPOSE 4000
 ENV NODE_ENV=production
-CMD ["node", "dist/main"]
+
+# Use dumb-init for proper signal handling
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["node", "dist/main.js"]

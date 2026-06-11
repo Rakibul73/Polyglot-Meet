@@ -13,7 +13,6 @@ export class OtelService implements OnModuleInit {
 
       const prometheusExporter = new PrometheusExporter({
         port: 9464,
-        startServer: true,
       });
 
       const sdk = new NodeSDK({

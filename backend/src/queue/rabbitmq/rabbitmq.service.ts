@@ -4,8 +4,8 @@ import { AppConfig } from '../../config';
 
 @Injectable()
 export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
-  private connection: amqp.Connection;
-  private channel: amqp.Channel;
+  private connection: any;
+  private channel: any;
 
   constructor(private readonly config: AppConfig) {}
 
@@ -19,15 +19,15 @@ export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
     await this.connection?.close();
   }
 
-  async assertQueue(queue: string, options?: amqp.Options.AssertQueue): Promise<amqp.Replies.AssertQueue> {
+  async assertQueue(queue: string, options?: Record<string, unknown>): Promise<Record<string, unknown>> {
     return this.channel.assertQueue(queue, { durable: true, ...options });
   }
 
-  async assertExchange(exchange: string, type: string, options?: amqp.Options.AssertExchange): Promise<amqp.Replies.AssertExchange> {
+  async assertExchange(exchange: string, type: string, options?: Record<string, unknown>): Promise<Record<string, unknown>> {
     return this.channel.assertExchange(exchange, type, { durable: true, ...options });
   }
 
-  async bindQueue(queue: string, exchange: string, routingKey: string): Promise<amqp.Replies.Empty> {
+  async bindQueue(queue: string, exchange: string, routingKey: string): Promise<Record<string, unknown>> {
     return this.channel.bindQueue(queue, exchange, routingKey);
   }
 
@@ -38,8 +38,8 @@ export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  async consume(queue: string, handler: (msg: amqp.ConsumeMessage) => Promise<void>): Promise<void> {
-    await this.channel.consume(queue, async (msg) => {
+  async consume(queue: string, handler: (msg: any) => Promise<void>): Promise<void> {
+    await this.channel.consume(queue, async (msg: any) => {
       if (msg) {
         try {
           await handler(msg);
@@ -58,7 +58,7 @@ export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  getChannel(): amqp.Channel {
+  getChannel(): any {
     return this.channel;
   }
 }
