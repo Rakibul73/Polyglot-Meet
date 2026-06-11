@@ -1,21 +1,28 @@
+# syntax=docker/dockerfile:1.7
 FROM node:20-alpine AS builder
 WORKDIR /app
 RUN apk add --no-cache libc6-compat
 COPY package*.json tsconfig*.json next.config.* postcss.config.* tailwind.config.* ./
 RUN npm ci
 COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
 FROM node:20-alpine AS runner
 WORKDIR /app
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
-COPY --from=builder --link /app/public ./public
-COPY --from=builder --link /app/.next/standalone ./
-COPY --from=builder --link /app/.next/static ./.next/static
-RUN rm -rf /app/node_modules/.cache
+# --chown with --link requires numeric IDs (passwd lookup is unavailable).
+# Owning the files lets Next.js write to .next/cache (ISR / image cache).
+COPY --from=builder --link --chown=1001:1001 /app/public ./public
+COPY --from=builder --link --chown=1001:1001 /app/.next/standalone ./
+COPY --from=builder --link --chown=1001:1001 /app/.next/static ./.next/static
 USER nextjs
 EXPOSE 3000
+# HOSTNAME=0.0.0.0 is required: the standalone server binds to this value and
+# would otherwise be unreachable from outside the container
 ENV NODE_ENV=production \
-    NEXT_TELEMETRY_DISABLED=1
+    NEXT_TELEMETRY_DISABLED=1 \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000
 CMD ["node", "server.js"]

@@ -1,10 +1,14 @@
+# syntax=docker/dockerfile:1.7
 FROM python:3.12-slim AS builder
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc libffi-dev && \
     rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
-RUN pip install --no-cache-dir --user -r requirements.txt
+# Install into an isolated prefix so it can be merged into /usr/local in the
+# runner stage. Installing with --user puts packages in /root/.local, which is
+# NOT readable by the non-root runtime user (uvicorn would fail to start).
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 FROM python:3.12-slim AS runner
 WORKDIR /app
@@ -13,11 +17,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     rm -rf /var/lib/apt/lists/* && \
     addgroup --system --gid 1001 python && \
     adduser --system --uid 1001 fastapi
-ENV PATH=/root/.local/bin:$PATH \
-    PYTHONUNBUFFERED=1 \
+ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
-COPY --from=builder --link /root/.local /root/.local
-COPY --link --chown=fastapi:python app ./app
+# Merge installed packages and console scripts into /usr/local (world-readable)
+COPY --from=builder --link /install /usr/local
+# --chown with --link requires numeric IDs (passwd lookup is unavailable)
+COPY --link --chown=1001:1001 app ./app
 USER fastapi
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
