@@ -40,8 +40,7 @@ spec:
                 --requirepass "$REDIS_PASSWORD" \
                 --save "60 100" \
                 --appendonly yes \
-                --appendfsync everysec \
-                --no-auth-warning yes
+                --appendfsync everysec
           resources:
             requests:
               cpu: 100m
@@ -54,7 +53,7 @@ spec:
               command:
                 - sh
                 - -c
-                - redis-cli -a "$REDIS_PASSWORD" ping --no-auth-warning 2>/dev/null || exit 1
+                - redis-cli --no-auth-warning -a "$REDIS_PASSWORD" ping 2>/dev/null | grep -q PONG || exit 1
             initialDelaySeconds: 15
             periodSeconds: 10
             timeoutSeconds: 5
@@ -64,7 +63,7 @@ spec:
               command:
                 - sh
                 - -c
-                - redis-cli -a "$REDIS_PASSWORD" ping --no-auth-warning 2>/dev/null || exit 1
+                - redis-cli --no-auth-warning -a "$REDIS_PASSWORD" ping 2>/dev/null | grep -q PONG || exit 1
             initialDelaySeconds: 5
             periodSeconds: 5
             timeoutSeconds: 3
