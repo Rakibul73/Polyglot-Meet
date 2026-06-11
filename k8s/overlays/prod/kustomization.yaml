@@ -41,16 +41,17 @@ patches:
     target:
       kind: HorizontalPodAutoscaler
 
-configMapGenerator:
-  - name: polyglot-meet-config
-    behavior: merge
-    literals:
-      - NODE_ENV=production
-      - LOG_LEVEL=warn
-      - FRONTEND_URL=https://polyglot-meet.example.com
-      - CORS_ORIGIN=https://polyglot-meet.example.com
-
 patchesStrategicMerge:
+  - |-
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: polyglot-meet-config
+    data:
+      NODE_ENV: "production"
+      LOG_LEVEL: "warn"
+      FRONTEND_URL: "https://polyglot-meet.example.com"
+      CORS_ORIGIN: "https://polyglot-meet.example.com"
   - |-
     apiVersion: networking.k8s.io/v1
     kind: Ingress

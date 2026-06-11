@@ -22,7 +22,7 @@ spec:
         fsGroup: 1001
       containers:
         - name: minio
-          image: minio/minio:latest
+          image: minio/minio:RELEASE.2024-02-24T17-11-05Z
           ports:
             - containerPort: 9000
               protocol: TCP

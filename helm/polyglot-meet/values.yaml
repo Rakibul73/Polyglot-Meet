@@ -383,6 +383,13 @@ secrets:
     JWT_REFRESH_EXPIRATION: "7d"
     GEMINI_API_KEY: ""
     ENCRYPTION_KEY: ""
+    # Consumed by templates/secrets.yaml (connection URLs and per-service keys)
+    POSTGRES_PASSWORD: ""
+    REDIS_PASSWORD: ""
+    RABBITMQ_PASSWORD: ""
+    RABBITMQ_ERLANG_COOKIE: ""
+    MINIO_ACCESS_KEY: ""
+    MINIO_SECRET_KEY: ""
 
 # =============================================================================
 # Service Account

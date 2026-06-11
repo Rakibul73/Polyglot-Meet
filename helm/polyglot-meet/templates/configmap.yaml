@@ -39,12 +39,14 @@ data:
   MINIO_BUCKET: {{ .Values.minio.defaultBuckets | default "recordings" | quote }}
 
   # AI Service Configuration
-  AI_SERVICE_URL: "http://{{ include "polyglot-meet.fullname" . }}-ai-service:{{ .Values.ai-service.service.port | default 8000 }}"
-  FRONTEND_URL: {{ .Values.frontend.env.NEXT_PUBLIC_API_URL | default "https://polyglot-meet.example.com" | quote }}
+  {{- /* 'ai-service' contains a hyphen, so dot notation is a template parse error; use index */}}
+  {{- $aiService := index .Values "ai-service" }}
+  AI_SERVICE_URL: "http://{{ include "polyglot-meet.fullname" . }}-ai-service:{{ $aiService.service.port | default 8000 }}"
+  FRONTEND_URL: {{ .Values.backend.env.CORS_ORIGIN | default "https://polyglot-meet.example.com" | quote }}
 
   # AI Model Configuration
-  MODEL_NAME: {{ .Values.ai-service.env.MODEL_NAME | default "gemini-2.0-flash" | quote }}
-  MAX_TOKENS: {{ .Values.ai-service.env.MAX_TOKENS | default "8192" | quote }}
-  TEMPERATURE: {{ .Values.ai-service.env.TEMPERATURE | default "0.3" | quote }}
-  BATCH_SIZE: {{ .Values.ai-service.env.BATCH_SIZE | default "16" | quote }}
-  CACHE_TTL_SECONDS: {{ .Values.ai-service.env.CACHE_TTL_SECONDS | default "3600" | quote }}
+  MODEL_NAME: {{ $aiService.env.MODEL_NAME | default "gemini-2.0-flash" | quote }}
+  MAX_TOKENS: {{ $aiService.env.MAX_TOKENS | default "8192" | quote }}
+  TEMPERATURE: {{ $aiService.env.TEMPERATURE | default "0.3" | quote }}
+  BATCH_SIZE: {{ $aiService.env.BATCH_SIZE | default "16" | quote }}
+  CACHE_TTL_SECONDS: {{ $aiService.env.CACHE_TTL_SECONDS | default "3600" | quote }}
