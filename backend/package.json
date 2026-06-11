@@ -24,7 +24,7 @@
     "@nestjs/platform-fastify": "^10.3.0",
     "@nestjs/jwt": "^10.2.0",
     "@nestjs/passport": "^10.0.3",
-    "@nestjs/platform-socket.io": "^10.3.0",
+    "@nestjs/platform-socket.io": "^11.1.26",
     "@nestjs/websockets": "^10.3.0",
     "@nestjs/config": "^3.2.0",
     "@nestjs/schedule": "^4.0.0",
