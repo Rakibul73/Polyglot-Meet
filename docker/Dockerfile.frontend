@@ -1,10 +1,7 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
-COPY package*.json ./
-COPY tsconfig*.json ./
-COPY next.config.* ./
-COPY postcss.config.* ./
-COPY tailwind.config.* ./
+RUN apk add --no-cache libc6-compat
+COPY package*.json tsconfig*.json next.config.* postcss.config.* tailwind.config.* ./
 RUN npm ci
 COPY . .
 RUN npm run build
@@ -13,11 +10,12 @@ FROM node:20-alpine AS runner
 WORKDIR /app
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder --link /app/public ./public
+COPY --from=builder --link /app/.next/standalone ./
+COPY --from=builder --link /app/.next/static ./.next/static
+RUN rm -rf /app/node_modules/.cache
 USER nextjs
 EXPOSE 3000
-ENV NODE_ENV=production
-ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1
 CMD ["node", "server.js"]

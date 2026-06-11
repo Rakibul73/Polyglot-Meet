@@ -1,0 +1,59 @@
+# Dependencies
+node_modules
+dist
+build
+
+# Git
+.git
+.gitignore
+
+# Testing
+coverage
+test
+tests
+*.spec.ts
+*.test.ts
+jest.config.js
+
+# Documentation
+*.md
+README*
+CHANGELOG*
+LICENSE*
+CONTRIBUTING*
+
+# Environment
+.env
+.env.*
+.env.local
+.env.*.local
+
+# IDE/Editor
+.vscode
+.idea
+*.swp
+*.swo
+
+# Build artifacts
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp
+.pnp.js
+
+# Vercel/Turbo
+.vercel
+.turbo
+
+# Prisma (generated in build)
+prisma/*.db
+prisma/seed.ts
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+.eslintcache
+.stylelintcache

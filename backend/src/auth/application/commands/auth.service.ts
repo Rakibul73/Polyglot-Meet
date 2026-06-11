@@ -134,7 +134,7 @@ export class AuthService {
               },
             },
           },
-          select: { id: true, email: true, name: true, role: true, avatarUrl: true },
+          select: { id: true, email: true, name: true, role: true, avatarUrl: true, googleId: true },
         });
       } else if (!user.googleId) {
         await this.prisma.user.update({
@@ -143,11 +143,12 @@ export class AuthService {
         });
       }
 
-      const tokens = await this.generateTokens({ sub: user.id, email: user.email, role: user.role });
+      const { googleId: _g, ...safeUser } = user;
+      const tokens = await this.generateTokens({ sub: safeUser.id, email: safeUser.email, role: safeUser.role });
 
       return {
         ...tokens,
-        user,
+        user: safeUser,
       };
     } catch {
       throw new UnauthorizedError('Invalid Google ID token');

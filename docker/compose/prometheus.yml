@@ -1,0 +1,18 @@
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ../../monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - polyglot-net
+    restart: unless-stopped
+
+volumes:
+  prometheus_data:
+
+networks:
+  polyglot-net:
+    driver: bridge

@@ -145,6 +145,7 @@ model Transcript {
   meeting     Meeting       @relation(fields: [meetingId], references: [id])
   user        User          @relation(fields: [userId], references: [id])
   translations Translation[]
+  embeddings  Embedding[]
 
   @@index([meetingId])
   @@index([userId])

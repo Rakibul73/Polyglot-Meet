@@ -1,0 +1,26 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: polyglot
+      RABBITMQ_DEFAULT_PASS: polyglot_secret
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - polyglot-net
+    restart: unless-stopped
+
+volumes:
+  rabbitmq_data:
+
+networks:
+  polyglot-net:
+    driver: bridge

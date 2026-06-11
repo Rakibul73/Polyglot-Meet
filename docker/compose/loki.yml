@@ -1,0 +1,18 @@
+services:
+  loki:
+    image: grafana/loki:latest
+    volumes:
+      - ../../monitoring/loki/loki-config.yml:/etc/loki/local-config.yaml
+      - loki_data:/loki
+    ports:
+      - "3100:3100"
+    networks:
+      - polyglot-net
+    restart: unless-stopped
+
+volumes:
+  loki_data:
+
+networks:
+  polyglot-net:
+    driver: bridge

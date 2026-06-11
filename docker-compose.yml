@@ -19,6 +19,13 @@ services:
     networks:
       - polyglot-net
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
 
   redis:
     image: redis:7-alpine
@@ -34,6 +41,13 @@ services:
     networks:
       - polyglot-net
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
 
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
@@ -53,9 +67,16 @@ services:
     networks:
       - polyglot-net
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
 
   minio:
-    image: minio/minio:latest
+    image: minio/minio:RELEASE.2024-02-24T17-11-05Z
     environment:
       MINIO_ROOT_USER: polyglot
       MINIO_ROOT_PASSWORD: polyglot_secret
@@ -73,6 +94,13 @@ services:
     networks:
       - polyglot-net
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
 
   backend:
     build:
@@ -106,6 +134,13 @@ services:
     networks:
       - polyglot-net
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
 
   ai-service:
     build:
@@ -130,6 +165,13 @@ services:
     networks:
       - polyglot-net
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
 
   frontend:
     build:
@@ -148,8 +190,8 @@ services:
       - polyglot-net
     restart: unless-stopped
 
-  prometheus:
-    image: prom/prometheus:latest
+   prometheus:
+    image: prom/prometheus:v2.51.0
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
       - prometheus_data:/prometheus
@@ -159,8 +201,8 @@ services:
       - polyglot-net
     restart: unless-stopped
 
-  grafana:
-    image: grafana/grafana:latest
+   grafana:
+    image: grafana/grafana:10.4.0
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
@@ -174,8 +216,8 @@ services:
       - polyglot-net
     restart: unless-stopped
 
-  loki:
-    image: grafana/loki:latest
+   loki:
+    image: grafana/loki:3.0.0
     volumes:
       - ./monitoring/loki/loki-config.yml:/etc/loki/local-config.yaml
       - loki_data:/loki
@@ -185,8 +227,8 @@ services:
       - polyglot-net
     restart: unless-stopped
 
-  otel-collector:
-    image: otel/opentelemetry-collector-contrib:latest
+   otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.96.0
     volumes:
       - ./monitoring/otel-collector/otel-config.yml:/etc/otelcol-contrib/config.yaml
     ports:
