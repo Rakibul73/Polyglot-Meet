@@ -43,7 +43,7 @@
     "js-cookie": "^3.0.5"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
+    "@types/node": "^25.9.3",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/js-cookie": "^3.0.6",
