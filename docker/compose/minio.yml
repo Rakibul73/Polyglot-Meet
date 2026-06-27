@@ -4,6 +4,7 @@ services:
     environment:
       MINIO_ROOT_USER: polyglot
       MINIO_ROOT_PASSWORD: polyglot_secret
+      MINIO_USE_SSL: "false"
     volumes:
       - minio_data:/data
     ports:

@@ -27,12 +27,15 @@ data:
   DATABASE_PORT: "5432"
   DATABASE_NAME: {{ .Values.postgresql.auth.database | default "polyglot_meet" | quote }}
   DATABASE_USER: {{ .Values.postgresql.auth.username | default "polyglot" | quote }}
+  DATABASE_USE_SSL: {{ .Values.backend.env.DATABASE_USE_SSL | default "false" | quote }}
   REDIS_HOST: {{ .Values.redis.fullnameOverride | default "redis" | quote }}
   REDIS_PORT: "6379"
+  REDIS_USE_SSL: {{ .Values.backend.env.REDIS_USE_SSL | default "false" | quote }}
   RABBITMQ_HOST: {{ .Values.rabbitmq.fullnameOverride | default "rabbitmq" | quote }}
   RABBITMQ_PORT: "5672"
   RABBITMQ_VHOST: "/"
   RABBITMQ_USER: {{ .Values.rabbitmq.auth.username | default "polyglot" | quote }}
+  RABBITMQ_USE_SSL: {{ .Values.backend.env.RABBITMQ_USE_SSL | default "false" | quote }}
   MINIO_ENDPOINT: {{ .Values.minio.fullnameOverride | default "minio" | quote }}
   MINIO_PORT: "9000"
   MINIO_USE_SSL: "false"

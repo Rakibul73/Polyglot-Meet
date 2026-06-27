@@ -20,6 +20,7 @@ class DatabaseService:
                 min_size=2,
                 max_size=10,
                 command_timeout=30,
+                ssl="require" if settings.DATABASE_USE_SSL else False,
             )
         return self.pool
 

@@ -15,6 +15,7 @@ async def get_redis() -> redis.Redis:
             decode_responses=True,
             socket_connect_timeout=5,
             socket_timeout=10,
+            ssl=settings.REDIS_USE_SSL,
         )
     return _redis_pool
 
@@ -31,7 +32,10 @@ async def get_rabbitmq():
     if _rabbitmq_channel is None:
         import aio_pika
 
-        _rabbitmq_connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+        url = settings.RABBITMQ_URL
+        if settings.RABBITMQ_USE_SSL:
+            url = url.replace("amqp://", "amqps://")
+        _rabbitmq_connection = await aio_pika.connect_robust(url)
         _rabbitmq_channel = await _rabbitmq_connection.channel()
     return _rabbitmq_channel
 
@@ -55,7 +59,10 @@ async def get_db():
         import asyncpg
 
         _db_pool = await asyncpg.create_pool(
-            settings.DATABASE_URL, min_size=2, max_size=10
+            settings.DATABASE_URL,
+            min_size=2,
+            max_size=10,
+            ssl="require" if settings.DATABASE_USE_SSL else False,
         )
     conn = await _db_pool.acquire()
     try:

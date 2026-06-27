@@ -10,7 +10,11 @@ export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly config: AppConfig) {}
 
   async onModuleInit(): Promise<void> {
-    this.connection = await amqp.connect(this.config.rabbitMqUrl);
+    let url = this.config.rabbitMqUrl;
+    if (this.config.rabbitMqUseSsl) {
+      url = url.replace('amqp://', 'amqps://');
+    }
+    this.connection = await amqp.connect(url);
     this.channel = await this.connection.createChannel();
   }
 

@@ -79,6 +79,9 @@ backend:
     ENABLE_TRANSLATION: "true"
     RATE_LIMIT_WINDOW_MS: "60000"
     RATE_LIMIT_MAX_REQUESTS: "100"
+    DATABASE_USE_SSL: "false"
+    REDIS_USE_SSL: "false"
+    RABBITMQ_USE_SSL: "false"
 
   nodeSelector: {}
   tolerations: []

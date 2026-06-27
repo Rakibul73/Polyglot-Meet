@@ -9,9 +9,10 @@ export class RedisService implements OnModuleDestroy {
   private readonly subClient: Redis;
 
   constructor(private readonly config: AppConfig) {
-    this.client = new Redis(config.redisUrl);
-    this.pubClient = new Redis(config.redisUrl);
-    this.subClient = new Redis(config.redisUrl);
+    const redisOptions = config.redisUseSsl ? { tls: {} } : {};
+    this.client = new Redis(config.redisUrl, redisOptions);
+    this.pubClient = new Redis(config.redisUrl, redisOptions);
+    this.subClient = new Redis(config.redisUrl, redisOptions);
   }
 
   async get(key: string): Promise<string | null> {

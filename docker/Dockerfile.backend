@@ -40,10 +40,10 @@ RUN npm prune --omit=dev --no-audit --no-fund && \
 FROM node:20-alpine AS runner
 WORKDIR /app
 
-# Create non-root user
+# Create non-root user and install OpenSSL (Strictly required by Prisma)
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nestjs && \
-    apk add --no-cache dumb-init
+    apk add --no-cache dumb-init openssl
 
 # Copy only production dependencies and built app (as root, then chown)
 COPY --from=builder --link /app/node_modules ./node_modules

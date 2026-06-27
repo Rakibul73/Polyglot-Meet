@@ -2,6 +2,7 @@
 node_modules/
 .pnp
 .pnp.js
+*.pyc
 
 # Build output
 backend/dist/

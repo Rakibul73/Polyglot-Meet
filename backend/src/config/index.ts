@@ -6,8 +6,11 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().default(4000),
   DATABASE_URL: z.string().url(),
+  DATABASE_USE_SSL: z.coerce.boolean().default(false),
   REDIS_URL: z.string(),
+  REDIS_USE_SSL: z.coerce.boolean().default(false),
   RABBITMQ_URL: z.string(),
+  RABBITMQ_USE_SSL: z.coerce.boolean().default(false),
   MINIO_ENDPOINT: z.string().default('localhost'),
   MINIO_PORT: z.coerce.number().default(9000),
   MINIO_ACCESS_KEY: z.string(),
@@ -33,8 +36,11 @@ export class AppConfig {
       NODE_ENV: nestConfig.get<string>('NODE_ENV', 'development'),
       PORT: nestConfig.get<number>('PORT', 4000),
       DATABASE_URL: nestConfig.get<string>('DATABASE_URL', ''),
+      DATABASE_USE_SSL: nestConfig.get<string>('DATABASE_USE_SSL', 'false'),
       REDIS_URL: nestConfig.get<string>('REDIS_URL', ''),
+      REDIS_USE_SSL: nestConfig.get<string>('REDIS_USE_SSL', 'false'),
       RABBITMQ_URL: nestConfig.get<string>('RABBITMQ_URL', ''),
+      RABBITMQ_USE_SSL: nestConfig.get<string>('RABBITMQ_USE_SSL', 'false'),
       MINIO_ENDPOINT: nestConfig.get<string>('MINIO_ENDPOINT', 'localhost'),
       MINIO_PORT: nestConfig.get<number>('MINIO_PORT', 9000),
       MINIO_ACCESS_KEY: nestConfig.get<string>('MINIO_ACCESS_KEY', ''),
@@ -57,8 +63,11 @@ export class AppConfig {
         NODE_ENV: 'development',
         PORT: 4000,
         DATABASE_URL: raw.DATABASE_URL,
+        DATABASE_USE_SSL: false,
         REDIS_URL: raw.REDIS_URL,
+        REDIS_USE_SSL: false,
         RABBITMQ_URL: raw.RABBITMQ_URL,
+        RABBITMQ_USE_SSL: false,
         MINIO_ENDPOINT: 'localhost',
         MINIO_PORT: 9000,
         MINIO_ACCESS_KEY: raw.MINIO_ACCESS_KEY,
@@ -77,8 +86,11 @@ export class AppConfig {
   get nodeEnv(): string { return this.config.NODE_ENV; }
   get port(): number { return this.config.PORT; }
   get databaseUrl(): string { return this.config.DATABASE_URL; }
+  get databaseUseSsl(): boolean { return this.config.DATABASE_USE_SSL; }
   get redisUrl(): string { return this.config.REDIS_URL; }
+  get redisUseSsl(): boolean { return this.config.REDIS_USE_SSL; }
   get rabbitMqUrl(): string { return this.config.RABBITMQ_URL; }
+  get rabbitMqUseSsl(): boolean { return this.config.RABBITMQ_USE_SSL; }
   get minioEndpoint(): string { return this.config.MINIO_ENDPOINT; }
   get minioPort(): number { return this.config.MINIO_PORT; }
   get minioAccessKey(): string { return this.config.MINIO_ACCESS_KEY; }

@@ -5,7 +5,7 @@ services:
       dockerfile: ../docker/Dockerfile.backend
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://polyglot:polyglot_secret@postgres:5432/polyglot_meet
+      DATABASE_URL: postgresql://polyglot:polyglot_secret@postgres:5432/polyglot_meet?sslmode=disable
       REDIS_URL: redis://redis:6379
       RABBITMQ_URL: amqp://polyglot:polyglot_secret@rabbitmq:5672
       MINIO_ENDPOINT: minio
