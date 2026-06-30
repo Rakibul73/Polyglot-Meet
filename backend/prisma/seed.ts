@@ -56,11 +56,22 @@ async function main(): Promise<void> {
   });
   console.log(`User 2 created: ${user2.email}`);
 
+  // Clean up existing seed data for this specific meeting to make seed idempotent
+  const seedMeetingId = '00000000-0000-0000-0000-000000000001';
+  await prisma.translation.deleteMany({ where: { meetingId: seedMeetingId } });
+  await prisma.embedding.deleteMany({ where: { meetingId: seedMeetingId } });
+  await prisma.transcript.deleteMany({ where: { meetingId: seedMeetingId } });
+  await prisma.summary.deleteMany({ where: { meetingId: seedMeetingId } });
+  await prisma.actionItem.deleteMany({ where: { meetingId: seedMeetingId } });
+  await prisma.chatMessage.deleteMany({ where: { meetingId: seedMeetingId } });
+  await prisma.participant.deleteMany({ where: { meetingId: seedMeetingId } });
+  await prisma.meeting.deleteMany({ where: { id: seedMeetingId } });
+
   const meeting = await prisma.meeting.upsert({
-    where: { id: '00000000-0000-0000-0000-000000000001' },
+    where: { id: seedMeetingId },
     update: {},
     create: {
-      id: '00000000-0000-0000-0000-000000000001',
+      id: seedMeetingId,
       title: 'Welcome Meeting - Polyglot Meet Demo',
       description: 'An introductory meeting to demonstrate Polyglot Meet capabilities',
       status: MeetingStatus.ended,
