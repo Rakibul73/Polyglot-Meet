@@ -1,5 +1,5 @@
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
-import Redis from 'ioredis';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import Redis, { RedisOptions } from 'ioredis';
 import { AppConfig } from '../../config';
 
 @Injectable()
@@ -7,12 +7,37 @@ export class RedisService implements OnModuleDestroy {
   private readonly client: Redis;
   private readonly pubClient: Redis;
   private readonly subClient: Redis;
+  private readonly logger = new Logger(RedisService.name);
 
   constructor(private readonly config: AppConfig) {
-    const redisOptions = config.redisUseSsl ? { tls: {} } : {};
-    this.client = new Redis(config.redisUrl, redisOptions);
-    this.pubClient = new Redis(config.redisUrl, redisOptions);
-    this.subClient = new Redis(config.redisUrl, redisOptions);
+    // Parse the URL manually and pass explicit options to avoid ioredis
+    // activating TLS internally based on URL string parsing.
+    const parsed = new URL(config.redisUrl);
+    const baseOptions: RedisOptions = {
+      host: parsed.hostname,
+      port: parsed.port ? parseInt(parsed.port, 10) : 6379,
+      ...(parsed.password ? { password: decodeURIComponent(parsed.password) } : {}),
+      ...(parsed.username ? { username: decodeURIComponent(parsed.username) } : {}),
+      // Only enable TLS when explicitly configured
+      ...(config.redisUseSsl ? { tls: {} } : {}),
+      // Prevent unhandled errors from crashing the process during retry loops
+      lazyConnect: false,
+      enableReadyCheck: true,
+      maxRetriesPerRequest: 3,
+      retryStrategy: (times: number) => Math.min(times * 200, 2000),
+    };
+
+    this.client = new Redis(baseOptions);
+    this.pubClient = new Redis(baseOptions);
+    this.subClient = new Redis(baseOptions);
+
+    // Handle errors gracefully so they don't surface as unhandled rejections
+    const handleError = (name: string) => (err: Error) => {
+      this.logger.error(`Redis ${name} error: ${err.message}`);
+    };
+    this.client.on('error', handleError('client'));
+    this.pubClient.on('error', handleError('pubClient'));
+    this.subClient.on('error', handleError('subClient'));
   }
 
   async get(key: string): Promise<string | null> {

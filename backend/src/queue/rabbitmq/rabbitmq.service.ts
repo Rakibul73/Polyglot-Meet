@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import * as amqp from 'amqplib';
 import { AppConfig } from '../../config';
 
@@ -6,6 +6,8 @@ import { AppConfig } from '../../config';
 export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
   private connection: any;
   private channel: any;
+  private connected = false;
+  private readonly logger = new Logger(RabbitMqService.name);
 
   constructor(private readonly config: AppConfig) {}
 
@@ -14,8 +16,19 @@ export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
     if (this.config.rabbitMqUseSsl) {
       url = url.replace('amqp://', 'amqps://');
     }
-    this.connection = await amqp.connect(url);
-    this.channel = await this.connection.createChannel();
+    try {
+      this.connection = await amqp.connect(url);
+      this.channel = await this.connection.createChannel();
+      this.connected = true;
+      this.logger.log('RabbitMQ connected successfully');
+    } catch (err: any) {
+      // Log but do not throw — a missing RabbitMQ should not crash the app
+      this.logger.error(`RabbitMQ connection failed: ${err.message}`);
+    }
+  }
+
+  isConnected(): boolean {
+    return this.connected;
   }
 
   async onModuleDestroy(): Promise<void> {
