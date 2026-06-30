@@ -24,23 +24,18 @@ exporters:
     resource_to_telemetry_conversion:
       enabled: true
 
-  logging:
-    loglevel: debug
-    sampling_initial: 5
-    sampling_thereafter: 200
+  debug:
+    verbosity: detailed
 
-  otlp:
+  otlp_grpc:
     endpoint: tempo:4317
     tls:
       insecure: true
 
-  loki:
-    endpoint: http://loki:3100/loki/api/v1/push
+  otlp_http/loki:
+    endpoint: http://loki:3100/otlp
     tls:
       insecure: true
-    default_labels_enabled:
-      - service.name
-      - service.version
 
 processors:
   batch:
@@ -59,32 +54,31 @@ processors:
         value: production
         action: upsert
 
-  resourcedetection:
+  resource_detection:
     detectors:
-      - docker
       - env
-      - hostname
+      - system
     timeout: 5s
 
   filter:
     error_mode: ignore
     traces:
       span:
-        - 'attributes["http.target"] =~ "healthz|readyz|metrics"'
+        - 'IsMatch(attributes["http.target"], "healthz|readyz|metrics")'
 
 service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, filter, attributes, resourcedetection, batch]
-      exporters: [otlp, logging]
+      processors: [memory_limiter, filter, attributes, resource_detection, batch]
+      exporters: [otlp_grpc, debug]
 
     metrics:
       receivers: [otlp]
-      processors: [memory_limiter, attributes, resourcedetection, batch]
-      exporters: [prometheus, logging]
+      processors: [memory_limiter, attributes, resource_detection, batch]
+      exporters: [prometheus, debug]
 
     logs:
       receivers: [otlp]
-      processors: [memory_limiter, attributes, resourcedetection, batch]
-      exporters: [loki, logging]
+      processors: [memory_limiter, attributes, resource_detection, batch]
+      exporters: [otlp_http/loki, debug]

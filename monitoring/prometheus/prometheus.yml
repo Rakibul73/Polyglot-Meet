@@ -20,7 +20,6 @@ scrape_configs:
     scheme: http
     scrape_interval: 10s
     scrape_timeout: 8s
-    health_check_path: '/health'
 
   - job_name: 'ai-service'
     static_configs:
