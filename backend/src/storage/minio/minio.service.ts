@@ -21,6 +21,9 @@ export class MinioService implements OnModuleInit {
   async onModuleInit(): Promise<void> {
     try {
       await this.ensureBucket(this.defaultBucket);
+      this.logger.log(
+        `MinIO connected to ${this.config.minioEndpoint}:${this.config.minioPort} (bucket: ${this.defaultBucket})`,
+      );
     } catch (err: any) {
       // Log but do not throw — a missing MinIO should not crash the app
       this.logger.error(`MinIO connection failed: ${err.message}`);

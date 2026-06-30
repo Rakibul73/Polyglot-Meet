@@ -1,10 +1,11 @@
-import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { AppConfig } from '../../config';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private config: AppConfig;
+  private readonly logger = new Logger(PrismaService.name);
 
   constructor(config: AppConfig) {
     let url = config.databaseUrl;
@@ -29,9 +30,10 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   async onModuleInit(): Promise<void> {
     try {
       await this.$connect();
+      this.logger.log('PostgreSQL connected successfully');
     } catch (err: any) {
       // Log but do not throw — a missing database should not crash the app at boot
-      console.error(`Prisma connection failed: ${err.message}`);
+      this.logger.error(`Prisma connection failed: ${err.message}`);
     }
   }
 

@@ -2,20 +2,26 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService as NestConfigService } from '@nestjs/config';
 import { z } from 'zod';
 
+const toBool = (val: unknown): boolean => {
+  if (typeof val === 'boolean') return val;
+  if (typeof val === 'string') return val.toLowerCase() === 'true';
+  return Boolean(val);
+};
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().default(4000),
   DATABASE_URL: z.string().url(),
   DATABASE_USE_SSL: z.coerce.boolean().default(false),
   REDIS_URL: z.string(),
-  REDIS_USE_SSL: z.coerce.boolean().default(false),
+  REDIS_USE_SSL: z.preprocess(toBool, z.boolean().default(false)),
   RABBITMQ_URL: z.string(),
-  RABBITMQ_USE_SSL: z.coerce.boolean().default(false),
+  RABBITMQ_USE_SSL: z.preprocess(toBool, z.boolean().default(false)),
   MINIO_ENDPOINT: z.string().default('localhost'),
   MINIO_PORT: z.coerce.number().default(9000),
   MINIO_ACCESS_KEY: z.string(),
   MINIO_SECRET_KEY: z.string(),
-  MINIO_USE_SSL: z.coerce.boolean().default(false),
+  MINIO_USE_SSL: z.preprocess(toBool, z.boolean().default(false)),
   JWT_SECRET: z.string().min(10),
   JWT_REFRESH_SECRET: z.string().min(10),
   JWT_EXPIRES_IN: z.string().default('15m'),

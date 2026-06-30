@@ -20,9 +20,12 @@ export class RedisService implements OnModuleDestroy {
       ...(parsed.username ? { username: decodeURIComponent(parsed.username) } : {}),
       // Only enable TLS when explicitly configured
       ...(config.redisUseSsl ? { tls: {} } : {}),
+      // Force IPv4 — Docker on Windows only listens on 127.0.0.1, not ::1
+      family: 4,
       // Prevent unhandled errors from crashing the process during retry loops
       lazyConnect: false,
       enableReadyCheck: true,
+      connectTimeout: 5000,
       maxRetriesPerRequest: 3,
       retryStrategy: (times: number) => Math.min(times * 200, 2000),
     };
@@ -38,6 +41,16 @@ export class RedisService implements OnModuleDestroy {
     this.client.on('error', handleError('client'));
     this.pubClient.on('error', handleError('pubClient'));
     this.subClient.on('error', handleError('subClient'));
+
+    // Log successful connection
+    let logged = false;
+    const logReady = () => {
+      if (!logged) {
+        logged = true;
+        this.logger.log(`Redis connected to ${parsed.hostname}:${parsed.port}`);
+      }
+    };
+    this.client.on('ready', logReady);
   }
 
   async get(key: string): Promise<string | null> {
