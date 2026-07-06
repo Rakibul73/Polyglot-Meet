@@ -30,7 +30,7 @@
     "@nestjs/platform-fastify": "^10.3.0",
     "@nestjs/platform-socket.io": "^10.3.0",
     "@nestjs/schedule": "^4.0.0",
-    "@nestjs/websockets": "^10.3.0",
+    "@nestjs/websockets": "^11.1.27",
     "@opentelemetry/api": "^1.9.1",
     "@opentelemetry/auto-instrumentations-node": "^0.76.0",
     "@opentelemetry/exporter-prometheus": "^0.218.0",
